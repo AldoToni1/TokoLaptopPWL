@@ -1,0 +1,341 @@
+# Codeigniter4 - Session
+
+1. Selanjutnya website akan dibatasi aksesnya, hanya user yang sudah berhasil login yang bisa mengakses menu-menu yang ada di dalam sistem. Jadi, diawal user harus menginputkan pasangan data username dan password yang dianggap valid oleh sistem pada sebuah form login. 
+    
+    Kemudian, data user yang sudah berhasil login tersebut harus disimpan dalam sebuah session, karena pada dasarnya protokol HTTP tidak menyimpan keadaan (stateless). Sehingga walaupun user sudah berhasil login pada halaman login, lalu user klik menu yang lain dan berpindah ke halaman lain (misalnya ke halaman produk), maka pada halaman baru itu nanti user akan kembali dianggap belum login. Oleh karena itu, perlu ada nilai-nilai yang disimpan pada sebuah session sebagai penanda user yang mengakses sudah berhasil login atau belum. 
+    
+    Session adalah mekanisme penyimpanan data sementara di sisi server yang digunakan untuk mempertahankan informasi user selama mereka berinteraksi dengan sebuah website. Setiap user akan memiliki identitas unik (session ID) yang biasanya disimpan di browser (melalui cookie), sementara data utamanya disimpan di server. Session yang ada pada Codeigniter pada dasarnya adalah session bawaan dari PHP yang dibungkus dalam sebuah Library, sehingga lebih mudah untuk digunakan. 
+    
+    Pertama buka file app/Views/components/header.php, cari code yang menampilkan menu Sign Out. Pada tag link nya <a>, ganti isi atribut href yang awalnya tanda pagar (#) menjadi **logout**. Route untuk logout akan dibuat pada langkah selanjutnya.
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/16295a7a-318b-4060-bb65-79abc891b858/Untitled.png)
+    
+    Sekalian, ubah tulisan **K. Anderson** menjadi
+    **<?= session()->get('username'); ?> (<?= session()->get('role'); ?>)**
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/3cc0bf92-a354-4914-9982-2f24bf1e117b/Untitled.png)
+    
+    Dengan code ini, maka pada header bisa tampil secara dinamis isi dari variable session yang menyimpan data username dan role (peran). 
+    
+    Session akan dibuat pada saat user berhasil login, code lengkapnya akan dibuat pada langkah selanjutnya.
+    
+2. Selanjutnya, siapkan dulu tampilan untuk halaman login. Pada halaman ini tidak bisa menggunakan file layout yang sudah dibuat pada tutorial sebelumnya, karena pada view login hanya berisi sebuah form ditengah halaman, tidak menampilkan component header, sidebar, dan footer. 
+    
+    ![image.png](attachment:2af00028-1a1e-4e45-9396-c4e95f699be9:image.png)
+    
+    Sehingga buat sebuah file layout baru bernama **layout_clear.php** di dalam folder Views. 
+    
+    File layout_clear.php ini mirip dengan file layout.php, hanya saja pada file layout_clear.php, tidak menggunakan (include) component header, sidebar, dan footer.  
+    
+    ```php
+    <?php
+    $hlm = "Home";
+    if(uri_string()!=""){
+      $hlm = ucwords(uri_string());
+    }
+    ?>
+    <!DOCTYPE html>
+    <html lang="en">
+    
+    <head>
+      <meta charset="utf-8">
+      <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+      <title>- Toko - <?php echo $hlm ?></title>
+      <meta content="" name="description">
+      <meta content="" name="keywords">
+    
+      <!-- Favicons -->
+      <link href="<?= base_url()?>NiceAdmin/assets/img/favicon.png" rel="icon">
+      <link href="<?= base_url()?>NiceAdmin/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    
+      <!-- Google Fonts -->
+      <link href="https://fonts.gstatic.com" rel="preconnect">
+      <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+    
+      <!-- Vendor CSS Files -->
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/quill/quill.snow.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/quill/quill.bubble.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+      <link href="<?= base_url()?>NiceAdmin/assets/vendor/simple-datatables/style.css" rel="stylesheet">
+    
+      <!-- Template Main CSS File -->
+      <link href="<?= base_url()?>NiceAdmin/assets/css/style.css" rel="stylesheet">
+    
+      <!-- =======================================================
+      * Template Name: NiceAdmin
+      * Updated: Mar 09 2023 with Bootstrap v5.2.3
+      * Template URL: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/
+      * Author: BootstrapMade.com
+      * License: https://bootstrapmade.com/license/
+      ======================================================== -->
+    </head>
+    
+    <body> 
+    	<main>
+    	
+    	  <?= $this->renderSection('main') ?> 
+    	  
+    	</main><!-- End #main -->
+    
+      <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+    
+      <!-- Vendor JS Files -->
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/chart.js/chart.umd.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/echarts/echarts.min.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/quill/quill.min.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/simple-datatables/simple-datatables.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/tinymce/tinymce.min.js"></script>
+      <script src="<?= base_url()?>NiceAdmin/assets/vendor/php-email-form/validate.js"></script>
+    
+      <!-- Template Main JS File -->
+      <script src="<?= base_url()?>NiceAdmin/assets/js/main.js"></script>
+    
+    </body>
+    
+    </html>
+    ```
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/0b2e4d09-7d5b-49eb-9d56-fdac995c5b54/Untitled.png)
+    
+    Hapus atribut id dan class yang ada pada tag main.
+    
+3. Layout_clear sudah siap digunakan, selanjutnya buat tampilan untuk form loginnya, pada folder Views buat file baru bernama v_login.php.
+    
+    Buka file public/NiceAdmin/pages-login.html copy bagian formnya saja (baris 46-113) lalu paste ke file v_login.php yang barusan dibuat.
+    
+    ![image.png](attachment:184a1795-6c40-487d-b357-1671b14bb3c6:image.png)
+    
+    Halaman login ini akan menggunakan tampilan dari layout_clear.php, maka tambahkan extend layout_clear dan penanda awal content, pada baris pertama
+    
+    ```php
+    <?= $this->extend('layout_clear') ?>
+    <?= $this->section('content') ?>
+    ```
+    
+    Dan juga tambahkan penanda akhir content, pada baris terakhir
+    
+    ```php
+    <?= $this->endSection() ?>
+    ```
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/b128fa3c-f05c-4cc8-bf50-5044103673a6/Untitled.png)
+    
+4. Pada file app\Views\v_login.php, sesuaikan pemanggilan asset untuk logo pada baris 10 dan ubah nama toko pada baris 11
+    
+    ```php
+    <img src="<?php echo base_url() ?>NiceAdmin/assets/img/logo.png" alt="">
+    <span class="d-none d-lg-block">Toko</span>
+    ```
+    
+    ![image.png](attachment:90f125ba-0f9a-4652-a5be-619dfb53965f:image.png)
+    
+5. Lanjutkan dengan pembuatan form login. Pada file app\Views\v_login.php, tambahkan variable untuk komponen input pada form login. Untuk proses login, user perlu menginputkan data username dan password, maka buat variable untuk kedua inputan tersebut dan letakkan sesuai contoh
+    
+    ```php
+    <?php
+    $username = [
+        'name' => 'username',
+        'id' => 'username',
+        'class' => 'form-control'
+    ];
+    
+    $password = [
+        'name' => 'password',
+        'id' => 'password',
+        'class' => 'form-control'
+    ];
+    ?>
+    ```
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/e55fa6f3-8313-43be-8e16-6ce9c3d6e9f5/Untitled.png)
+    
+6. Pada file app/Views/v_login.php, tambahkan code pada sebelum tag <form> untuk menampilkan pesan jika ada kesalahan saat login, pesan ini disimpan dalam session **flashdata**, yaitu jenis data session yang hanya tersedia untuk permintaan berikutnya (next request), dan kemudian secara otomatis dihapus setelah permintaan tersebut selesai.
+    
+    https://www.codeigniter.com/user_guide/libraries/sessions.html#flashdata
+    
+    ```php
+    <?php
+    if (session()->getFlashData('failed')) {
+    ?>
+        <div class="col-12 alert alert-danger" role="alert">
+            <hr>
+            <p class="mb-0">
+                <?= session()->getFlashData('failed') ?>
+            </p>
+        </div>
+    <?php
+    }
+    ?>
+    ```
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/0f4c4aee-0557-4e16-8e26-929d934f66cb/Untitled.png)
+    
+    Flashdata bisa untuk menyimpan banyak jenis info, sehingga perlu diberi kategori supaya mempermudah pengaksesannya. Misalnya untuk menyimpan pesan error yang berasal dari hasil pengecekan login ini disimpan dengan index ‘failed’.
+    
+    Contoh hasilnya nanti (saat ini belum bisa dicoba)
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/2f97484e-8cdc-41ae-abdb-bf5e3605ee24/Untitled.png)
+    
+7. Lanjutkan dengan membuat form login pada file app/Views/v_login.php, berdasarkan variable inputan yang sudah dibuat pada langkah sebelumnya.
+Code dari tag pembuka form **<form>** sampai tag penutup form **</form>** diganti dengan code berikut ini
+    
+    ```php
+    <?= form_open('login', 'class = "row g-3 needs-validation"') ?>
+    
+    <div class="col-12">
+        <label for="yourUsername" class="form-label">Username</label>
+        <div class="input-group has-validation">
+            <span class="input-group-text" id="inputGroupPrepend">@</span>
+            <?= form_input($username) ?>
+            <div class="invalid-feedback">Please enter your username.</div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <label for="yourPassword" class="form-label">Password</label>
+    		    <?= form_password($password) ?>
+        <div class="invalid-feedback">Please enter your password!</div>
+    </div>
+    <div class="col-12">
+        <?= form_submit('submit', 'Login', ['class' => 'btn btn-primary w-100']) ?>
+    </div>
+    
+    <?= form_close() ?>
+    ```
+    
+    ![image.png](attachment:63c66175-88ad-4862-8758-84cf86d3b241:image.png)
+    
+    ![image.png](attachment:3ccb3df2-1137-4f10-aceb-44756925222b:image.png)
+    
+    Penjelasan fungsi yang digunakan :
+    
+    **form_open** adalah fungsi pembuka (awal) form, disini ditentukan action nya adalah login, sehingga nanti harus membuat route dengan nama login dengan method post, yang berguna untuk mengirimkan data dari form login menuju controller yang bertugas untuk memproses data tersebut.
+    
+    **form_input** adalah fungsi untuk membuat inputan form dengan tipe teks, yang isinya adalah variable $username yang sudah dibuat pada langkah no 5.
+    
+    **form_password** adalah fungsi untuk membuat inputan form dengan tipe password, yang isinya adalah variable $password, yang sudah dibuat pada langkah no 5.
+    
+    **form_submit** adalah fungsi untuk membuat inputan form dengan tipe submit, biasanya berupa tombol yang digunakan untuk mengirim data yang diinputkan pada form ke rute yang ditentukan pada bagian form_open.
+    
+    **form_close** adalah fungsi penutup (akhir) form.
+    
+8. View form login sudah selesai dibuat, supaya bisa diakses lanjutkan dengan membuat controller yang akan bertanggung jawab untuk menampikan form dan memproses data yang dikirimkan dari form tersebut, misalnya beri nama AuthController.
+Buka terminal baru (terpisah dari terminal untuk menjalankan project) lalu buat AuthController dengan menjalankan perintah
+    
+    ```html
+    php spark make:controller AuthController
+    ```
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/8b8b53dc-21bc-4b84-96c8-f342a54a5775/Untitled.png)
+    
+    Hapus saja fungsi index, karena tidak terpakai.
+    
+9. Pada file app/Controllers/AuthController.php tambahkan fungsi __construct yang isinya adalah pemanggilan helper **form.** Pada helper form terdapat fungsi-fungsi yang dapat membantu dalam pembuatan dan penggunaan form (contohnya yang digunakan pada langkah no 7).
+    
+    ```php
+    function __construct()
+    {
+        helper('form');
+    }
+    ```
+    
+    ![image.png](attachment:3b4dad50-aa83-42d0-9955-3a2c01900d70:image.png)
+    
+    Construct adalah fungsi yang pertama kali di jalankan pada saat sebuah class di akses, dalam hal ini adalah class AuthController.
+    
+    Tambahkan fungsi baru bernama login, untuk menampilkan halaman login dan juga memproses data username dan password yang dikirim melalui form login. 
+    Untuk data user, sementara masih pakai data sample statis pada variable $dataUser (belum ambil dari database). **Username : april, Password :123, Role : admin.**
+    
+    Password dienkripsi menggunakan algoritma md5, jika ingin ganti password yang lain bisa menggunakan generator online misalnya https://www.md5hashgenerator.com/
+    
+    ```php
+    public function login()
+    {
+        if ($this->request->getPost()) {
+            $username = $this->request->getVar('username');
+            $password = $this->request->getVar('password');
+    
+            $dataUser = ['username' => 'april', 'password' => '202cb962ac59075b964b07152d234b70', 'role' => 'admin']; // passw 123
+    
+            if ($username == $dataUser['username']) {
+                if (md5($password) == $dataUser['password']) {
+                    session()->set([
+                        'username' => $dataUser['username'],
+                        'role' => $dataUser['role'],
+                        'isLoggedIn' => TRUE
+                    ]);
+    
+                    return redirect()->to(base_url('/'));
+                } else {
+                    session()->setFlashdata('failed', 'Username & Password Salah');
+                    return redirect()->back();
+                }
+            } else {
+                session()->setFlashdata('failed', 'Username Tidak Ditemukan');
+                return redirect()->back();
+            }
+        } else {
+            return view('v_login');
+        }
+    }
+    ```
+    
+    ![image.png](attachment:3b4b54eb-62f2-48ce-be31-0cdef5a87206:image.png)
+    
+    Alurnya, ketika ada data yang dikirim (post) dari form login, lakukan pengecekan apakah data username yang dikirim dari form cocok dengan data username yang tersimpan pada variable $dataUser. 
+    
+    Jika username tidak cocok, arahkan kembali ke form login dan tampilkan pesan failed 'Username Tidak Ditemukan'. Namun jika username cocok, lanjutkan dengan pengecekan password. 
+    
+    Jika password tidak cocok, arahkan kembali ke form login dan tampilkan pesan failed 'Username & Password Salah'. Jika password cocok, set variable session dengan isi username, password, dan role dari user yang berhasil login, lalu arahkan tampilan ke halaman utama.
+    
+    Pesan kesalahan login yang disimpan dalam session flashdata dengan index ‘failed’ akan ditampilkan pada bagian form login yang sudah dibuat pada langkah no 6 tadi.
+    
+    Kemudian, tambahkan fungsi baru bernama logout, code ini digunakan untuk mengakhiri sesi (destroy) lalu tampilan website kembali diarahkan ke form login.
+    
+    ```php
+    public function logout()
+    {
+        session()->destroy();
+        return redirect()->to('login');
+    }
+    ```
+    
+    ![image.png](attachment:dbc90a1b-79dc-4704-b3ec-2470fefec269:image.png)
+    
+    Sehingga pada AuthController saat ini terdapat 3 fungsi yaitu : **__construct**, **login**, dan **logout**.
+    
+10. Controller sudah dibuat, tinggal menambahkan rute pada file app/config/Routes.php. Ada tiga rute baru yang harus dibuat untuk proses authentication.
+    
+    ```php
+    $routes->get('login', 'AuthController::login');
+    $routes->post('login', 'AuthController::login');
+    $routes->get('logout', 'AuthController::logout');
+    ```
+    
+    1. Untuk menampilkan halaman login (form). http://localhost:8080/login
+    2. Untuk mengirim data user (dengan method POST) dari form login ke fungsi login() pada AuthController.
+    3. Untuk mengakhiri sesi dengan menjalankan fungsi logout() pada AuthController.
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/9a4e4d89-6383-411c-bd43-68fa97dfc59f/Untitled.png)
+    
+    Sekarang, coba pada browser buka url http://localhost:8080/login
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/b5269c75-5c08-4e6c-bac1-a0ad24c03ec7/Untitled.png)
+    
+    Masukkan username dan password yang ditentukan pada data statis di langkah no 14 tadi. Jika gagal login akan menampilkan pesan kesalahan.
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/112c401e-773e-4f33-bf48-6deab7e6cbdd/Untitled.png)
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/2f97484e-8cdc-41ae-abdb-bf5e3605ee24/Untitled.png)
+    
+    Jika berhasil login akan masuk ke halaman home dan pada pojok kanan atas akan menampilkan username yang sedang login pada sesi itu.
+    
+    ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/332d3749-1e40-47dd-9041-59670fa067ee/9ccd3d67-7030-456c-9d74-70ccadbd4193/Untitled.png)
+    
+    Jika klik menu Sign Out maka akan kembali ke halaman login.
