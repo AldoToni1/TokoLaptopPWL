@@ -1,69 +1,97 @@
-# CodeIgniter 4 Application Starter
+# Toko Laptop PWL 💻🛒
 
-## What is CodeIgniter?
+Toko Laptop PWL adalah aplikasi web e-commerce sederhana yang dibangun menggunakan **CodeIgniter 4**. Proyek ini dibuat sebagai bagian dari tugas atau pembelajaran mata kuliah Pemrograman Web Lanjut (PWL). Aplikasi ini memungkinkan pengguna untuk melihat katalog produk laptop, menambahkan barang ke keranjang belanja, dan melakukan transaksi.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fitur Utama ✨
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+- **Autentikasi Pengguna**: Sistem login dan registrasi.
+- **Katalog Produk**: Menampilkan daftar produk laptop yang tersedia.
+- **Keranjang Belanja**: Pengelolaan keranjang menggunakan modul `jason-napolitano/codeigniter4-cart-module`.
+- **Transaksi / Checkout**: Proses pembelian barang.
+- **Pembuatan Laporan (PDF)**: Menggunakan library `dompdf` untuk mengekspor data ke dalam bentuk PDF.
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Teknologi yang Digunakan 🛠️
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+- **Framework**: [CodeIgniter 4](https://codeigniter.com/) (v4.7+)
+- **Bahasa**: PHP ^8.2
+- **Library Eksternal**:
+  - `dompdf/dompdf`
+  - `jason-napolitano/codeigniter4-cart-module`
+- **Database**: MySQL (Direkomendasikan)
 
-## Installation & updates
+## Persyaratan Sistem ⚙️
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+- PHP versi 8.2 atau lebih baru.
+- Ekstensi PHP yang aktif: `intl`, `mbstring`, `json`, `mysqlnd` (untuk MySQL).
+- [Composer](https://getcomposer.org/) terinstall.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+## Panduan Instalasi 🚀
 
-## Setup
+1. **Clone repository ini** (atau ekstrak file zip)
+   ```bash
+   git clone https://github.com/AldoToni1/TokoLaptopPWL.git
+   cd TokoLaptopPWL
+   ```
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+2. **Install Dependencies**
+   Jalankan composer untuk menginstall semua package:
+   ```bash
+   composer install
+   ```
 
-## Important Change with index.php
+3. **Konfigurasi Environment dan Database**
+   - Copy atau rename file `env` menjadi `.env`.
+   - Buka `.env` lalu atur mode environment menjadi development (opsional tapi disarankan saat membuat perubahan):
+     ```env
+     CI_ENVIRONMENT = development
+     ```
+   - Atur koneksi database kamu pada bagian `# DATABASE`:
+     ```env
+     database.default.hostname = localhost
+     database.default.database = db_tokolaptop
+     database.default.username = root
+     database.default.password = 
+     database.default.DBDriver = MySQLi
+     ```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+4. **Migrasi Database** (Jika telah tersedia)
+   ```bash
+   php spark migrate
+   ```
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+5. **Jalankan Aplikasi**
+   Gunakan server bawaan CodeIgniter:
+   ```bash
+   php spark serve
+   ```
+   Aplikasi bisa diakses di browser pada alamat: `http://localhost:8080`
 
-**Please** read the user guide for a better explanation of how CI4 works!
+6. **Konfigurasi RajaOngkir (Checkout / Ongkir)**
+   - Copy `.env.example` menjadi `.env` jika belum punya file `.env`
+   - Isi API Key dari akun Anda di [Komerce / RajaOngkir](https://collaborator.komerce.id):
+     ```env
+     rajaongkir.apiKey = API_KEY_ANDA
+     rajaongkir.baseUrl = https://rajaongkir.komerce.id/api/v1
+     rajaongkir.origin = 64999
+     ```
+   - Untuk uji API manual, edit `tests/api/destinations.rest` dan `tests/api/costs.rest`, ganti `YOUR_RAJAONGKIR_API_KEY` dengan key Anda (jangan commit key asli).
 
-## Repository Management
+## Sebelum Push ke GitHub
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+Baca **[CHECKLIST_PUSH.md](CHECKLIST_PUSH.md)** — ringkasan singkat:
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+- Jangan push file **`.env`** (berisi API Key & password DB)
+- Jangan push **API Key asli** di `tests/api/*.rest`
+- Pastikan **`vendor/`** tidak ikut commit
+- File template aman: **`.env.example`**
 
-## Server Requirements
+## Struktur Direktori Utama 📁
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+- `app/Controllers/`: Terdapat controller seperti `AuthController`, `ProdukController`, dan `TransaksiController`.
+- `app/Services/`: Service eksternal, misalnya `RajaOngkirService.php` untuk webservice ongkir.
+- `app/Views/`: Menyimpan file tampilan antarmuka pengguna (seperti keranjang, checkout, katalog, dll).
+- `public/`: Direktori root public web server, tempat file aset statis (CSS, JS, Gambar) berada.
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+## Lisensi 📄
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+Proyek CodeIgniter ini menggunakan lisensi [MIT](LICENSE).

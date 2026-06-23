@@ -1,0 +1,896 @@
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Codeigniter4 - Webservice Client
+Pada tutorial sebelumnya telah berhasil membuat keranjang belanja dengan menerapkan
+library external. Proses selanjutnya setelah user selesai memilih-milih produk adalah,
+user melakukan checkout untuk mengkonfirmasi data-data yang diperlukan pada proses
+pengiriman produk. Pada kegiatan jual beli online, biasanya toko akan menambahkan
+biaya pengiriman (ongkir) pada nominal total belanja yang harus dibayar oleh pembeli
+sesuai dengan berat produk, lokasi tujuan pengiriman, dan layanan apa yang dipilih oleh
+pembeli. Sehingga pada project harus terdapat data detail ongkir itu untuk keperluan
+perhitungan pada saat pembeli melakukan checkout.
+
+Untuk menggunakan sebuah data tertentu pada proses bisnisnya, project tidak harus
+menyediakan data itu sendiri. Data bisa juga didapatkan dari luar project menggunakan
+Webservice. Webservice adalah sebuah bagian atau jenis dari API (Application
+Programming Interface). Semua webservice adalah API, tetapi tidak semua API adalah
+webservice. Webservice diakses melalui jaringan internet.
+Fungsi utama Webservice adalah untuk memungkinkan komunikasi dan pertukaran data
+antara berbagai aplikasi melalui jaringan (terutama internet), meskipun aplikasi-aplikasi
+tersebut dibangun dengan bahasa pemrograman atau platform yang berbeda.
+Webservice mampu menukar data tanpa memandang sumber database, bahasa yang
+digunakan, dan pada platform apa data tersebut dikonsumsi. Kemampuan itulah yang
+memungkinkan web service menjadi jembatan penghubung untuk berbagai sistem.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+1/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Salah satu jenis webservice yang sering digunakan adalah REST (Representational State
+Transfer) karena lebih ringan dan cepat, menggunakan format data seperti JSON atau
+XML, mengandalkan metode HTTP (GET, POST, PUT, DELETE).
+
+Salah satu library yang bisa digunakan untuk melakukan HTTP Request di PHP adalah
+CURL. Cek settingan di xampp apakah extension curl sudah diaktifkan atau belum,
+caranya sama seperti saat mengaktifkan extension intl di tutorial awal, lalu restart xampp.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+2/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Untuk mempermudah saat nanti uji coba membuat HTTP request ke webservice server
+dengan jenis REST, tambahkan extension REST Client pada VS Code.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+3/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Pada kasus kali ini, project Toko akan menggunakan data yang disediakan oleh
+RajaOngkir. Sehingga bisa disebut project Toko adalah sebagai Webservice Client dan
+RajaOngkir sebagai Webservice Servernya.
+1. Siapkan project, lakukan clone project (git clone) *jika membutuhkan. Langkahlangkah untuk clone silakan lihat tutorial sebelumnya.
+Clone GitHub Repository
+2. Sebelum coding atau melakukan perubahan pada project, dibiasakan melakukan git
+pull dulu pada terminal project di VS Code supaya mendapatkan isi project yang
+paling up-to-date, terutama bagi yang melakukan coding di lebih dari satu
+perangkat (misalnya di laptop pribadi dan di komputer lab kampus). Perintahnya
+> Memuat kode JavaScript…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+4/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+3. Seperti yang sudah disebutkan sebelumnya, untuk menyelesaikan proses checkout,
+perlu menambahkan nominal ongkir sebagai pelengkap perhitungan. Salah satu
+penyedia data ongkir adalah RajaOngkir, mereka menyediakan webservice yang
+dokumentasinya bisa dilihat di websitenya (https://rajaongkir.com/) pada menu
+Dokumentasi - API Cek Ongkir (perhatikan gambar).
+
+Hal yang perlu diperhatikan adalah, RajaOngkir memiliki kategori layanan yang bisa
+dipilh, untuk project kali ini akan menggunakan layanan yang gratis yaitu Starter
+sehingga memiliki kekurangan salah satunya adalah ‘100 HIT API/Hari’. Yang artinya,
+sistem hanya bisa menerima permintaan (request) data maksimal 100 kali per hari.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+5/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Dalam penggunaan Webservice dari RajaOngkir untuk mengambil data ongkir ini,
+project Toko yang akan menjadi pengguna data (Webservice Client) dan pihak
+RajaOngkir yang menjadi pemilik dan penyedia data (Webservice Server).
+Langkah-langkah penggunaan RajaOngkir API.
+Step 1: Register for an API Key
+
+• Membuat akun dan mendapatkan API Key (Shipping Cost)
+Step 2: Understand API Endpoints
+
+• Search Domestics Destination Endpoint :
+
+Untuk mendapatkan data daerah asal dan tujuan pengiriman di area domestic.
+
+• Cost Domestics Endpoint :
+
+Untuk mendapatkan jenis layanan dan biaya pengiriman antara dua daerah di
+Indonesia (Berdasarkan ID daerah).
+
+Step 3: Make Your First API Request
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+6/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+• Melakukan HTTP request ke endpoint RajaOngkir dengan menyertakan API Key.
+Step 4: Handle API Responses
+
+• Mengelola JSON hasil response dari endpoint untuk ditampilkan atau digunakan
+dalam project.
+
+Lakukan Step 1, RajaOngkir mewajibkan client menyertakan API Key untuk setiap
+request data yang dilakukan. Sehingga, buat dulu akunnya (Register) lalu lakukan Log
+In.
+https://rajaongkir.com/
+
+https://collaborator.komerce.id/registration
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+7/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://collaborator.komerce.id/login
+
+Setelah masuk pada halaman Dashboard, pada sidebar menu silakan pilih Developer
+- Settings, lalu pilih tab API Key.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+8/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Untuk melihat API Key silakan klik Show Key pada Shipping Cost, kemudian
+masukkan password akun. Klik untuk copy API Key yang muncul.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+9/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+10/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+4. Masuk ke Step selanjutnya yaitu memahami cara penggunaan endpointnya. Buka
+menu Developer - API Docs & Plugin, pilih yang atas ‘RajaOngkir Documentation’
+lalu klik Go to Docs.
+
+Pada bagian RajaOngkir API V2, ada dua endpoint yang akan digunakan pada project
+ini.
+Endpoint pertama adalah pada menu Search Domestics Destination, yang digunakan
+untuk mencari ID lokasi daerah asal dan daerah tujuan pengiriman
+https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-searchbase/search-destination-rajaongkir
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+11/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Dan endpoint yang kedua adalah pada menu Calculate Domestic Cost, yang
+digunakan untuk menghitung biaya pengiriman antara dua daerah di Indonesia.
+Berdasarkan ID daerah asal (origin), ID daerah tujuan (destination), berat (weight),
+and kurir (courier).
+https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-searchbase/calculate-domestic-cost
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+12/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+13/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+5. Untuk API testing, buat folder baru bernama api di dalam folder tests milik project.
+Lalu di dalam folder api tersebut, tambahkan sebuah file baru bernama
+destinations.rest untuk uji coba salah satu endpoint milik RajaOngkir yang
+digunakan untuk mendapatkan data domestic destination.
+
+Buka kembali dokumentasi API RajaOngkir kemudian pada menu Search Domestic
+Destination.
+https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-searchbase/search-destination-rajaongkir
+Scroll ke bagian bawah halaman ke bagian contoh Request Body.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+14/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Contoh penggunaan untuk basic request cURL menurut dokumentasi tersebut
+adalah
+> Memuat kode PHP…
+
+Misalnya untuk mencari data dari sebuah daerah, dengan keyword “semarang” dan
+batasi (limit) hasilnya 50 saja. Maka berdasarkan dari contoh di dokumentasi
+tersebut, code untuk uji coba pada file tests\api\destinations.rest adalah.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+15/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Pada baris ke 4, ganti tulisan YOUR_API_KEY dengan API KEY RajaOngkir dari akun
+masing-masing (didapatkan dari langkah no 3 tadi).
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+16/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Untuk menjalankannya klik tulisan Send Request berwarna abu-abu pada file
+tests\api\destinations.rest (pastikan ada koneksi internet). Lalu response nya akan
+muncul di sebelah kanan.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+17/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Bagian utama yang akan digunakan pada response JSON tersebut adalah dibagian
+“data”. Ini lah salah satu cara untuk mendapatkan data daerah/lokasi yang bisa
+digunakan sebagai data daerah asal pengiriman atau daerah tujuan pengiriman
+(terutama ID nya).
+Setelah berhasil melakukan request data destination ke webservice RajaOngkir,
+perhatikan jumlah Total API Hit/Day pada menu Developer - Settings. Maksimal per
+hari hanya bisa 100 kali hit endpoint, kalau sudah 100 maka baru bisa coba hit lagi
+keesokan harinya.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+18/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+19/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+6. Lakukan hal yang sama untuk uji coba endpoint yang kedua yaitu untuk
+mendapatkan biaya ongkos kirim (cost). Tambahkan sebuah file baru bernama
+costs.rest di dalam folder ‘tests/api’.
+
+Buka kembali dokumentasi API RajaOngkir kemudian pada menu Calculate Domestic
+Cost.
+https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-searchbase/calculate-domestic-cost
+Scroll ke bagian bawah halaman ke bagian contoh Request Body.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+20/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Contoh penggunaan untuk basic request cURL menurut dokumentasi tersebut
+adalah
+> Memuat kode PHP…
+
+Misalnya untuk mencari data layanan dan biaya pengiriman dari satu lokasi ke lokasi
+yang lain, misalnya isikan pada kolom origin (ID daerah asal) 64999, destination (ID
+daerah tujuan) 64942, weight (berat gram) 1000, dan courier (kurir) jne.
+64999 : PEDURUNGAN TENGAH
+64942 : BANJARDOWO
+Maka berdasarkan dari contoh di dokumentasi tersebut, code untuk uji coba pada
+file tests\api\costs.rest adalah.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+21/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+> Memuat kode PHP…
+
+Pada baris ke 5, ganti tulisan YOUR_API_KEY dengan API KEY RajaOngkir dari akun
+masing-masing (didapatkan dari langkah no 3 tadi).
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+22/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Sama dengan endpoint yang sebelumnya, bagian utama yang akan digunakan pada
+response JSON tersebut adalah dibagian “data”.
+Kedepannya, file costs.rest dan destinations.rest di folder tests/api ini sebaiknya
+tidak disimpan dalam repository publik atau disertakan pada distribusi aplikasi
+(hosting/deploy), karena di dalam file tersebut terdapat API Key yang merupakan
+credential rahasia untuk mengakses layanan RajaOngkir. Sebagai best practice, API
+Key sebaiknya disimpan pada file .env dan tidak ditulis secara langsung (hardcoded)
+di dalam source code maupun file pengujian yang dapat diakses oleh pihak lain.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+23/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+7. Setelah berhasil uji coba kedua endpoint untuk melakukan request sampai
+mendapatkan response dari API RajaOngkir, lanjutkan dengan integrasi request
+tersebut ke dalam project Toko. Data lokasi dan layanan ongkir akan digunakan pada
+halaman checkout, yang dapat diakses user setelah selesai dari halaman keranjang
+belanja.
+Alur yang akan dibuat di halaman checkout nanti adalah seperti ini, pertama user
+mencari data lokasi pengiriman dengan mengetikkan keyword.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+24/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Setelah pilih lokasi, muncul data layanan dan ongkir yang tersedia untuk lokasi
+tersebut.
+
+Setelah pilih layanan, muncul nominal ongkir sesuai dengan layanan yang dipilih.
+Nominal ini dijumlahkan ke nilai total yang harus dibayar user.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+25/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+26/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+8. Awali dengan menambahkan route untuk aksi checkout pada file
+app\Config\Routes.php.
+> Memuat kode JavaScript…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+27/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+9. Aksi checkout dapat dilakukan setelah user selesai berbelanja. Jadi tambahkan saja
+elemen tombol untuk aksi checkout pada menu keranjang belanja. Buat tombol ini
+hanya tampil jika ada item di dalam keranjang.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+28/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+29/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+10. Sesuai dengan route untuk aksi checkout yang sedah dibuat sebelumnya,
+tambahkan fungsi chekout() pada file app/Controllers/TransaksiController.php.
+Tambahkan saja di bawah function cart_clear().
+> Memuat kode JavaScript…
+
+Pada fungsi ini coba sediakan data keranjang dan nominal total belanja untuk
+ditampilkan pada file view v_checkout.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+30/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+11. Buat file baru di dalam folder app/Views dengan nama v_checkout.php dan coba
+tampilkan isi data keranjang dan nominal total belanja.
+> Memuat kode PHP…
+
+Sehingga jika tombol Selesai Belanja pada menu Keranjang diklik akan mengarah ke
+tampilan Checkout.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+31/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+32/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+12. Data keranjang dan nominal total belanja sudah siap digunakan pada file
+app\Views\v_checkout.php. Selanjutnya, atur layout untuk menampilkan data
+tersebut, bagi tampilan menjadi 2 kolom. Karena grid bernilai 12, jadi jika tampilan
+dibagi 2 kolom maka masing-masing lebarnya adalah 6. Tampilan kiri untuk
+pengisian data diri pada form checkout. Tampilan kanan untuk daftar data produk
+yang dibeli dan nominalnya.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+33/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+34/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+13. Buat dulu kolom sebelah kanan, ganti tulisan “produk” dengan code yang
+menampilkan data keranjang dalam sebuah table seperti ini.
+> Memuat kode PHP…
+
+Pada bagian Total, dibungkus dalam sebuah elemen <span> dengan id=”total”
+supaya bagian ini nilainya bisa diubah-ubah dengan mudah sesuai dengan nominal
+ongkir yang dipilih pembeli nantinya (id digunakan sebagai selector).
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+35/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+36/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+14. Kemudian kolom sebelah kanan, ganti tulisan “form” dengan code untuk
+menampilkan form yang harus diisi user untuk menyimpan detail data pengiriman.
+> Memuat kode PHP…
+
+Action dari form ini menggunakan route “buy” yang digunakan untuk aksi
+menyimpan data transaksi pembelian user (rute akan dibuat pada langkah
+berikutnya).
+Pada bagian awal form terdapat dua input dengan tipe hidden untuk menyimpan
+nilai dari username (diambil dari session) dan nilai nominal total dari transaksi
+pembelian. Input dengan tipe hidden ini nanti untuk kebutuhan insert data ke
+database table transaction. Dibuat hidden supaya tidak dapat dilihat dan diubahubah oleh user melalui tampilan form.
+Untuk bagian pilihan kelurahan dan pilihan layanan, sementara biarkan dulu saja
+karena nanti datanya akan diambil dari webservice Raja Ongkir.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+37/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+38/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+15. Supaya dapat menggunakan webservice RajaOngkir pada project Toko, tambahkan
+API Key dan Base URL RajaOngkir pada file .env. Sesuaikan dengan key akun
+RajaOngkir milik masing-masing.
+> Memuat kode JavaScript…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+39/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+16. Untuk penggunaan webservice pada sebuah project, biasanya dibuat terpisah pada
+folder dan file service. Pada folder app buat folder baru bernama Services, lalu isi
+dengan file baru bernama RajaOngkirService.php.
+Tambahkan code untuk melakukan request GET ke webservice RajaOngkir
+berdasarkan file uji coba yang sudah pernah dibuat sebelumnya (pada file
+tests\api\destinations.rest dan tests\api\costs.rest).
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+40/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Buat dua fungsi baru pada file app\Services\RajaOngkirService.php. Yang pertama
+adalah fungsi untuk mendapatkan data daerah tujuan yaitu getDestination(). Yang
+kedua adalah fungsi untuk mendapatkan data layanan serta ongkos kirimnya yaitu
+getCost().
+Gunakan API KEY dan BASE URL RajaOngkir yang suda disimpan pada file env.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+41/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+42/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+17. Gunakan service RajaOngkir yang baru saja dibuat tadi pada file
+app\Controllers\TransaksiController.php.
+> Memuat kode PHP…
+
+Coba dulu tampilkan hasilnya pada halaman checkout dengan cara pemanggilan
+manual untuk getDestination() keywordnya “semarang”. Dan untuk getCost() dari
+daerah dengan ID 64999 ke daerah dengan ID 65042, berat 1000 gram, dan layanan
+JNE.
+> Memuat kode PHP…
+
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+43/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+44/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+18. Coba lihat hasilnya pada halaman checkout, app\Views\v_checkout.php. Letakkan
+pada bagian form di Kelurahan dan Layanan.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+45/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+46/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Karena berhasil mengakses data dari webservice RajaOngkir, maka perhatikan angka
+Total API Hit/Day di akunRajaOngkir akan bertambah jumlahnya. Ingat ya, batasnya
+hanya 100 kali hit per hari.
+
+Sementara kembalikan dulu code di file app\Views\v_checkout.php dan
+app\Controllers\TransaksiController.php. Karena pemanggilan webservicenya tidak
+dilakukan secara manual seperti tadi, melainkan menggunakan elemen select option
+(dropdown) yang menggunakan library select2.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+47/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+48/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+19. Untuk pencarian lokasi pengiriman pada form, akan lebih mudah jika menggunakan
+elemen yang disediakan oleh select2 dibandingkan dengan elemen select option
+yang biasa.
+https://select2.org/
+
+Contohnya nanti akan menghasilkan tampilan input seperti ini
+
+https://select2.org/getting-started/installation
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+49/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Sesuai dengan petujuk instalasi dari dokumentasi select2, tambahkan CDN pada file
+app\Views\layout.php.
+> Memuat kode HTML…
+
+Serta tambahkan section untuk me-render script yang dibuat pada file-file view yang
+menggunakan (extend) layout.php.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+50/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+51/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+20. Mulai untuk membuat request GET data yang pertama yaitu data tujuan pengiriman.
+Pada langkah sebelumnya, di file app\Views\v_checkout.php sudah disiapkan
+tampilan untuk pilihan kelurahan.
+
+Ganti baris tersebut dengan inputan form_dropdown yang akan menghasilkan
+elemen <select><option> untuk pilihan daerah tujuan pengiriman.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+52/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Buat tampilan inputan tadi menggunakan plugin select2 yang sudah disiapkan
+sebelumnya.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+53/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+54/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+Ini elemen yang akan digunakan untuk menangkap keyword dari user untuk
+membuat request GET daerah tujuan ke webservice RajaOngkir. Proses tersebut
+akan dibuat menggunakan kombinasi dari JQuery dan AJAX supaya dapat
+mengambil data destinasi secara dinamis saat user mengetikkan keywordnya,
+sehingga halaman lebih cepat, lebih ringan, dan tidak perlu memuat seluruh data
+destinasi sekaligus saat halaman dibuka.
+JQuery adalah library untuk menggunakan code Javascript supaya lebih ringkas.
+Sedangkan AJAX (Asynchronous Javascript And XML) adalah sebuah teknik
+interaktif yang digunakan untuk membuat aplikasi web. Dengan AJAX, aplikasi web
+dapat mengambil data dari server secara asynchronous di belakang tanpa perlu
+refresh halaman. Awalnya AJAX hanya menggunakan XML untuk pertukaran datanya,
+namun saat ini lebih banyak developer yang menggunakan JSON dibandingkan XML,
+karena lebih mudah dan ringkas penulisannya. Response yang diberikan dari
+endpoint Raja Ongkir juga dalam format JSON.
+Perbandingan
+
+Jadi misalnya pada database tersimpan 50.000 data daerah tujuan, kalau semua data
+dimuat saat halaman dibuka maka halaman menjadi berat dan boros memori.
+Dengan AJAX, bisa melakukan request untuk mengambil data destinasi sesuai
+keyword yang diketikkan user saja. Misalnya jika user mengetikkan “semarang” maka
+akan melakukan request GET untuk data destination yang mengandung kata
+“semarang” saja, jadi hasilnya lebih sedikit dibandingkan memanggil 50.000 data.
+Dan hal itu dapat dilakukan tanpa refresh/reload halaman sehingga dapat
+memberikan user experience yang lebih nyaman.
+Alur yang akan dibuat adalah :
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+55/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+1. User mencari kelurahan dengan mengetikkan keyword di element select
+Kelurahan (select2).
+2. Pilihan kelurahan sesuai dengan keyword yang diketikkan user akan muncul
+pada select Kelurahan.
+3. User memilih kelurahan yang diinginkan, otomatis pilihan layanan yang tersedia
+pada kelurahan tersebut akan muncul pada select Layanan.
+4. User memilih layanan yang diinginkan, otomatis kolom ongkir akan terisi
+nominal sesuai dengan layanan yang dipilih oleh user.
+5. Total harga pada tabel sebelah kanan akan bertambah dengan nominal ongkir
+yang muncul.
+21. Sebelum membuat request menggunakan AJAX, siapkan dulu rutenya. Tambahkan
+route untuk request GET daerah tujuan di file app\Config\Routes.php.
+> Memuat kode PHP…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+56/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+22. Gunakan rute yang baru saja dibuat untuk membuat code AJAX di bagian konfigurasi
+elemen select2 di file app\Views\v_checkout.php.
+> Memuat kode JavaScript…
+
+• Disini diatur bahwa keyword yang diketikkan user akan dikirim ke URL
+
+http://localhost:8080/ajax/destinations sesuai dengan route yang sudah
+disiapkan.
+
+• Tipe data yang akan diterima (response dari server) berupa JSON.
+• Berikan delay 300ms (3 detik) artinya tunggu 300 ms setelah user berhenti
+
+mengetik sebelum mengirim request, tujuannya agar tidak mengirim request
+setiap huruf.
+> Memuat kode JavaScript…
+
+• Data yang diketik user dikirim ke server menggunakan parameter “q”. Jadi saat
+user mengetik keyword “semarang” maka requestnya menjadi
+http://localhost:8080/ajax/destinations?q=semarang
+
+• Cache dibuat true artinya hasil request sebelumnya yang pernah dilakukan akan
+disimpan di browser. Jadi jika user mencari lagi keyword yang sama, maka
+browser bisa memakai data yang sudah ada tanpa request baru ke server.
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+57/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+58/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+23. Sesuai dengan route yang sudah dibuat maka tambahkan fungsi destinations() pada
+file app\Controllers\TransaksiController.php. Sementara isi dengan code sederhana
+hanya untuk cek apakah keyword (q) berhasil dikirimkan ke controller. Buat response
+dengan jenis JSON yang memiliki key “id” dan “text” karena dropdown dengan
+select2 itu memiliki format data standar seperti itu.
+> Memuat kode JavaScript…
+
+Pada browser, buka developer tool (klik kanan - pilih Inspect) lalu pilih tab Console.
+Coba ketikkan “semarang” pada tampilan Kelurahan. Pada tab console akan muncul
+request GET ke URL http://localhost:8080/ajax/destinations?q=semarang. Kemudian
+lihat pada detailnya, di tab Response akan muncul data JSON sesuai yang diatur di
+controller yaitu {id:”semarang”;text:”semarang”}
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+59/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+60/61
+
+6/23/26, 10:56 AM
+
+Codeigniter4 - Webservice Client
+
+24. Data keyword sudah berhasi dikirim ke controller dan controller juga sudah berhasil
+mengirimkan response ke view. Lanjutkan dengan menambahkan code untuk
+membuat request yang sebenarnya menggunakan webservice RajaOngkir.
+Tambahkan pada fungsi destination() di file app\Controllers\TransaksiController.php,
+mirip dengan code uji coba yang sudah pernah dilakukan pada langkah sebelumnya.
+> Memuat kode JavaScript…
+
+https://april-ns.notion.site/Codeigniter4-Webservice-Client-9bfb93e4c23f4cc588f7c4d920f4dd3a
+
+61/61
+
+

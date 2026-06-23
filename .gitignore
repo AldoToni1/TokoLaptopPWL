@@ -121,6 +121,11 @@ _modules/*
 
 # Visual Studio Code
 .vscode/
+*.code-workspace
+
+# Backup / arsip lokal
+*.zip
+app.zip
 
 /results/
 /phpunit*.xml
