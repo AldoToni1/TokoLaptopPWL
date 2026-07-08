@@ -25,7 +25,21 @@
                     <i class="bi bi-receipt"></i>
                     <span>Produk</span>
                 </a>
-            </li><!-- End Produk Nav --> 
+            </li><!-- End Produk Nav -->
+
+            <li class="nav-item">
+                <a class="nav-link <?php echo (uri_string() == 'diskon') ? "" : "collapsed" ?>" href="diskon">
+                    <i class="bi bi-percent"></i>
+                    <span>Diskon</span>
+                </a>
+            </li><!-- End Diskon Nav -->
+
+            <li class="nav-item">
+                <a class="nav-link <?php echo (uri_string() == 'pembelian') ? "" : "collapsed" ?>" href="pembelian">
+                    <i class="bi bi-bag-check"></i>
+                    <span>Pembelian</span>
+                </a>
+            </li><!-- End Pembelian Nav -->
         <?php
         }
         ?> 

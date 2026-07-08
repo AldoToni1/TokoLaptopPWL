@@ -16,6 +16,16 @@
     </form>
   </div><!-- End Search Bar -->
 
+  <?php
+  $diskon = session()->get('diskon') ?? 0;
+  if ($diskon > 0):
+      helper('number');
+  ?>
+  <span class="badge bg-success rounded-pill px-3 py-2 ms-3">
+    Hari ini ada diskon <?= number_to_currency($diskon, 'IDR') ?> per item
+  </span>
+  <?php endif; ?>
+
   <nav class="header-nav ms-auto">
     <ul class="d-flex align-items-center">
 

@@ -58,12 +58,23 @@
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($items as $item): ?>
+                <?php foreach ($items as $item):
+                    $hargaAsli = (float) $item['price'];
+                    $hargaDiskon = $diskon > 0 ? max($hargaAsli - $diskon, 0) : $hargaAsli;
+                    $subtotalDiskon = $hargaDiskon * $item['qty'];
+                ?>
                     <tr>
                         <td><?= $item['name'] ?></td>
-                        <td><?= number_to_currency($item['price'], 'IDR') ?></td>
+                        <td>
+                            <?php if ($diskon > 0): ?>
+                                <span class="text-danger"><del><?= number_to_currency($hargaAsli, 'IDR') ?></del></span><br>
+                                <?= number_to_currency($hargaDiskon, 'IDR') ?>
+                            <?php else: ?>
+                                <?= number_to_currency($hargaAsli, 'IDR') ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= $item['qty'] ?></td>
-                        <td><?= number_to_currency($item['subtotal'], 'IDR') ?></td>
+                        <td><?= number_to_currency($subtotalDiskon, 'IDR') ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

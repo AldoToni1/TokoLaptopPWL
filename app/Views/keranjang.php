@@ -11,7 +11,6 @@ if (session()->getFlashData('success')) {
 }
 ?>
 <?php echo form_open('keranjang/edit') ?>
-<!-- Table with stripped rows -->
 <table class="table datatable">
     <thead>
         <tr>
@@ -28,15 +27,25 @@ if (session()->getFlashData('success')) {
         $i = 1;
         if (!empty($items)):
             foreach ($items as $index => $item):
+                $hargaAsli = (float) $item['price'];
+                $hargaDiskon = $diskon > 0 ? max($hargaAsli - $diskon, 0) : $hargaAsli;
+                $subtotalDiskon = $hargaDiskon * $item['qty'];
                 ?>
                 <tr>
                     <td><?php echo $item['name'] ?></td>
                     <td><img src="<?php echo base_url() . "img/" . $item['options']['foto'] ?>" width="100px"></td>
-                    <td><?php echo number_to_currency($item['price'], 'IDR') ?></td>
+                    <td>
+                        <?php if ($diskon > 0): ?>
+                            <span class="text-danger"><del><?php echo number_to_currency($hargaAsli, 'IDR') ?></del></span><br>
+                            <?php echo number_to_currency($hargaDiskon, 'IDR') ?>
+                        <?php else: ?>
+                            <?php echo number_to_currency($hargaAsli, 'IDR') ?>
+                        <?php endif; ?>
+                    </td>
                     <td><input type="number" min="1" name="qty<?php echo $i++ ?>" class="form-control"
                             value="<?php echo $item['qty'] ?>"></td>
                     <td>
-                        <?php echo number_to_currency($item['subtotal'], 'IDR') ?>
+                        <?php echo number_to_currency($subtotalDiskon, 'IDR') ?>
                     </td>
                     <td>
                         <a href="<?php echo base_url('keranjang/delete/' . $item['rowid'] . '') ?>" class="btn btn-danger"><i

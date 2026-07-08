@@ -73,10 +73,26 @@ History Transaksi Pembelian <strong><?= $username ?></strong>
                                 <?php endif; ?>
 
                                 <strong><?= $item2['nama'] ?></strong>
-                                <?= number_to_currency($item2['harga'], 'IDR') ?>
+                                <?php
+                                $hargaAsli = (float) $item2['harga'];
+                                $jumlah = (int) $item2['jumlah'];
+                                $subtotal = (float) $item2['subtotal_harga'];
+                                $diskonLine = (float) ($item2['diskon'] ?? 0);
+                                $diskonPerItem = $diskonLine > 0 ? $diskonLine / $jumlah : 0;
+                                $adaDiskon = $diskonLine > 0 || $subtotal < ($hargaAsli * $jumlah);
+                                $hargaBayar = $adaDiskon
+                                    ? ($diskonPerItem > 0 ? max($hargaAsli - $diskonPerItem, 0) : $subtotal / $jumlah)
+                                    : $hargaAsli;
+                                ?>
+                                <?php if ($adaDiskon): ?>
+                                    <span class="text-danger"><del><?= number_to_currency($hargaAsli, 'IDR') ?></del></span>
+                                    <?= number_to_currency($hargaBayar, 'IDR') ?>
+                                <?php else: ?>
+                                    <?= number_to_currency($hargaAsli, 'IDR') ?>
+                                <?php endif; ?>
                                 <br>
-                                <?= "(" . $item2['jumlah'] . " pcs)" ?><br>
-                                <?= number_to_currency($item2['subtotal_harga'], 'IDR') ?>
+                                <?= "(" . $jumlah . " pcs)" ?><br>
+                                <?= number_to_currency($subtotal, 'IDR') ?>
                                 <hr>
                             <?php endforeach; ?>
                         <?php endif; ?>

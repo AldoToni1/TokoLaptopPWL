@@ -26,12 +26,41 @@ class TransaksiController extends BaseController
         $this->rajaOngkirService = new RajaOngkirService();
     }
 
+    private function getDiskon(): float
+    {
+        return (float) (session()->get('diskon') ?? 0);
+    }
+
+    private function getHargaDiskon(float $hargaAsli): float
+    {
+        $diskon = $this->getDiskon();
+
+        return $diskon > 0 ? max($hargaAsli - $diskon, 0) : $hargaAsli;
+    }
+
+    private function getItemSubtotalDiskon(array $item): float
+    {
+        return $this->getHargaDiskon((float) $item['price']) * (int) $item['qty'];
+    }
+
+    private function getCartTotalWithDiscount(): float
+    {
+        $total = 0;
+
+        foreach ($this->cart->contents() as $item) {
+            $total += $this->getItemSubtotalDiskon($item);
+        }
+
+        return $total;
+    }
+
     public function index()
     {
         $data = [
             'hlm' => 'Keranjang',
             'items' => $this->cart->contents(),
-            'total' => $this->cart->total(),
+            'total' => $this->getCartTotalWithDiscount(),
+            'diskon' => $this->getDiskon(),
         ];
 
         return view('keranjang', $data);
@@ -39,14 +68,22 @@ class TransaksiController extends BaseController
 
     public function cart_add()
     {
+        $productId = $this->request->getPost('id');
+        $product = $this->productModel->find($productId);
+
+        if (!$product) {
+            session()->setFlashdata('success', 'Produk tidak ditemukan.');
+            return redirect()->to(base_url('/'));
+        }
+
         $this->cart->insert([
-            'id' => $this->request->getPost('id'),
+            'id' => $productId,
             'qty' => 1,
-            'price' => $this->request->getPost('harga'),
-            'name' => $this->request->getPost('nama'),
+            'price' => $product['harga'],
+            'name' => $product['nama'],
             'options' => [
-                'foto' => $this->request->getPost('foto')
-            ]
+                'foto' => $product['foto'],
+            ],
         ]);
 
         session()->setFlashdata(
@@ -112,7 +149,8 @@ class TransaksiController extends BaseController
         return view('v_checkout', [
             'hlm' => 'Checkout',
             'items' => $this->cart->contents(),
-            'total' => $this->cart->total(),
+            'total' => $this->getCartTotalWithDiscount(),
+            'diskon' => $this->getDiskon(),
         ]);
     }
 
@@ -189,7 +227,8 @@ class TransaksiController extends BaseController
         }
 
         $ongkir = (float) $this->request->getPost('ongkir');
-        $totalHarga = (float) $this->request->getPost('total_harga');
+        $subtotal = $this->getCartTotalWithDiscount();
+        $totalHarga = $subtotal + $ongkir;
         $alamat = $this->request->getPost('alamat');
 
         $db = db_connect();
@@ -212,12 +251,15 @@ class TransaksiController extends BaseController
                 return redirect()->back()->withInput();
             }
 
+            $diskonPerItem = $this->getDiskon();
+            $subtotalDiskon = $this->getItemSubtotalDiskon($item);
+
             $this->transactionDetailModel->insert([
                 'transaction_id' => $transactionId,
                 'product_id' => $item['id'],
                 'jumlah' => $item['qty'],
-                'diskon' => 0,
-                'subtotal_harga' => $item['subtotal'],
+                'diskon' => $diskonPerItem * $item['qty'],
+                'subtotal_harga' => $subtotalDiskon,
             ]);
 
             $this->productModel->update($item['id'], [
